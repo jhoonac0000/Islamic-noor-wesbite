@@ -2271,7 +2271,7 @@ export const kidsStories: Article[] = [
   lesson: "Good things take time. When we plant a seed, water it and wait patiently, Allah makes it grow in its own good time — and the waiting itself teaches our hearts to be patient.",
   mins: "5 min read",
   seoDescription: "A gentle Islamic story for kids: Bilal, seven, plants a tiny seed and waits and waits — and learns that good things grow slowly, with patience and care.",
-  seoTitle: "Islamic Story for Kids About Patience | Noor",
+  seoTitle: "Islamic Story for Kids About Patience: Bilal's Seed | Noor",
   slug: "islamic-story-for-kids-about-patience-little-boy-planted-seed-and-waited",
   summary: "Bilal, seven, plants a tiny seed in the garden with his father and wants a tree by tomorrow. Day after day he waters the little patch of soil and waits — and slowly, quietly, a green sprout appears, then leaves, then a strong little tree. A warm story about patience, caring, and trusting that good things grow in their own time.",
   title: "Islamic Story for Kids About Patience: The Little Boy Who Planted a Seed and Waited",
