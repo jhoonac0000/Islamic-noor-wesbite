@@ -691,6 +691,13 @@ a:hover {
   margin: 0.4rem 0 0.8rem;
 }
 
+/* Numbered section titles render as real <h2>s (see ArticleView). */
+.article-body h2 {
+  color: var(--emerald-900);
+  font-size: 1.45rem;
+  margin: 2rem 0 0.7rem;
+}
+
 .article-body p {
   margin: 0 0 1.3rem;
   font-size: 1.09rem;

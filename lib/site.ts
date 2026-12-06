@@ -117,13 +117,20 @@ export function smartTrim(text: string, max: number): string {
   return t.slice(0, end).trimEnd() + "…";
 }
 
+/**
+ * Titles and descriptions are returned in full, never hard-truncated.
+ * smartTrim used to cut every title to 60 chars (and descriptions to 160),
+ * which deleted the keyword tail from 65/190 titles and left a literal "…"
+ * in the <title> tag. Google truncates display itself; a "…" in the tag is
+ * a self-inflicted defect, so the tag now carries the full title.
+ */
 export function articleTitle(a: Article): string {
-  return smartTrim(a.seoTitle || a.title, 60);
+  return (a.seoTitle || a.title).replace(/\s+/g, " ").trim();
 }
 
 export function articleDescription(a: Article): string {
   const raw = a.seoDescription || a.summary || (a.body && a.body[0]) || a.title;
-  return smartTrim(raw, 160);
+  return raw.replace(/\s+/g, " ").trim();
 }
 
 export function articleUrl(e: ArticleEntry): string {

@@ -67,6 +67,36 @@ function renderParagraph(
   return parts;
 }
 
+/**
+ * Numbered sections are authored as one paragraph whose first sentence is
+ * the section title, e.g. "1. Why Fajr Feels So Hard for Children. Fajr is
+ * the hardest prayer for a child, …" — or a quoted chapter title, e.g.
+ * "3. 'You Will Never Eat Its Fruit.' The neighbours were delighted …".
+ * Split that leading sentence off so it renders as a real <h2>: crawlers
+ * and AI overviews can then see the article's structure. Content is
+ * unchanged — only the markup splits (title text keeps its number).
+ * Returns null when the paragraph is not a numbered section (FAQ "Q: …"
+ * paragraphs, source notes, disclaimers, ordinary prose).
+ */
+function splitSectionHeading(para: string): {
+  title: string;
+  rest: string;
+} | null {
+  const m = para.match(/^(\d{1,2})\. ([\s\S]*)$/);
+  if (!m) return null;
+  const num = m[1];
+  const body = m[2];
+  // Quoted chapter title: 'You Will Never Eat Its Fruit.' The neighbours …
+  const quoted = body.match(/^('[^']{3,160}?')(\.)?\s+([\s\S]+)$/);
+  if (quoted) {
+    return { title: `${num}. ${quoted[1]}${quoted[2] ?? ""}`, rest: quoted[3] };
+  }
+  // Plain title: first sentence (up to 160 chars), ending . ? or !
+  const plain = body.match(/^([A-Z][\s\S]{2,160}?)[.!?]\s+([\s\S]+)$/);
+  if (!plain) return null;
+  return { title: `${num}. ${plain[1]}`, rest: plain[2] };
+}
+
 export default function ArticleView({
   dir,
   slug,
@@ -239,28 +269,40 @@ export default function ArticleView({
             )}
           </figure>
         )}
-        {article.body.map((para, i) => (
-          <Fragment key={i}>
-            <p className={i === 0 ? "lede-para" : undefined}>
-              {renderParagraph(para, byDir)}
-            </p>
-            {(article.bodyImages ?? [])
-              .filter((bi) => bi.after === i)
-              .map((bi, j) => (
-                <figure className="article-hero" key={`bi-${i}-${j}`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={bi.src}
-                    alt={bi.alt}
-                    width={1200}
-                    height={675}
-                    loading="lazy"
-                  />
-                  {bi.caption && <figcaption>{bi.caption}</figcaption>}
-                </figure>
-              ))}
-          </Fragment>
-        ))}
+        {article.body.map((para, i) => {
+          const section = splitSectionHeading(para);
+          return (
+            <Fragment key={i}>
+              {section ? (
+                <>
+                  <h2>{section.title}</h2>
+                  <p className={i === 0 ? "lede-para" : undefined}>
+                    {renderParagraph(section.rest, byDir)}
+                  </p>
+                </>
+              ) : (
+                <p className={i === 0 ? "lede-para" : undefined}>
+                  {renderParagraph(para, byDir)}
+                </p>
+              )}
+              {(article.bodyImages ?? [])
+                .filter((bi) => bi.after === i)
+                .map((bi, j) => (
+                  <figure className="article-hero" key={`bi-${i}-${j}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={bi.src}
+                      alt={bi.alt}
+                      width={1200}
+                      height={675}
+                      loading="lazy"
+                    />
+                    {bi.caption && <figcaption>{bi.caption}</figcaption>}
+                  </figure>
+                ))}
+            </Fragment>
+          );
+        })}
         {article.moral && (
           <Reveal>
             <aside className="moral-box" aria-label="Moral of the story">
